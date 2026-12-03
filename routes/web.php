@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdministrationAuthController;
 use App\Http\Controllers\AdministrationDashboardController;
 use App\Http\Controllers\AtkController;
+use App\Http\Controllers\BacklogWaveController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\LeaderAuthController;
@@ -11,8 +12,13 @@ use App\Http\Controllers\LeaderPanelController;
 use App\Http\Controllers\ManpowerPlanningController;
 use App\Http\Controllers\ManpowerReportController;
 use App\Http\Controllers\MasterDataController;
+use App\Http\Controllers\OrderMovementAnalyticsController;
 use App\Http\Controllers\PackingController;
 use App\Http\Controllers\PackingProductivityController;
+use App\Http\Controllers\PayrollBatchController;
+use App\Http\Controllers\PayrollBatchEmployeeController;
+use App\Http\Controllers\PayrollDistributionController;
+use App\Http\Controllers\PayrollEmailLogController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RfController;
 use App\Http\Controllers\ShiftScheduleController;
@@ -188,3 +194,44 @@ Route::get('/administration/system/shift-settings', [SystemConfigController::cla
 Route::post('/administration/system/shift-settings', [SystemConfigController::class, 'saveShiftSettings'])->name('administration.system.shift-settings.save');
 Route::post('/administration/system/shift-definitions', [SystemConfigController::class, 'saveShiftDefinitions'])->name('administration.system.shift-definitions.save');
 Route::get('/administration/system/activity-logs', [SystemConfigController::class, 'activityLogs'])->name('administration.system.activity-logs');
+
+Route::prefix('administration/order-movement-analytics')->name('administration.order-movement-analytics.')->group(function () {
+    Route::get('/', [OrderMovementAnalyticsController::class, 'index'])->name('index');
+    Route::post('/import', [OrderMovementAnalyticsController::class, 'import'])->name('import');
+});
+
+Route::prefix('administration/backlog-waves')->name('administration.backlog-waves.')->group(function () {
+    Route::get('/', [BacklogWaveController::class, 'index'])->name('index');
+    Route::post('/import', [BacklogWaveController::class, 'import'])->name('import');
+    Route::get('/export', [BacklogWaveController::class, 'export'])->name('export');
+    Route::get('/print', [BacklogWaveController::class, 'print'])->name('print');
+    Route::post('/{backlogWave}/picker-name', [BacklogWaveController::class, 'savePicker'])->name('picker');
+    Route::post('/clear', [BacklogWaveController::class, 'clear'])->name('clear');
+});
+
+Route::prefix('administration/payroll')->name('administration.payroll.')->group(function () {
+    Route::get('/batches', [PayrollBatchController::class, 'index'])->name('batches');
+    Route::get('/batches/create', [PayrollBatchController::class, 'create'])->name('batches.create');
+    Route::post('/batches', [PayrollBatchController::class, 'store'])->name('batches.store');
+    Route::get('/batches/template', [PayrollBatchController::class, 'downloadTemplate'])->name('batches.template');
+    Route::get('/email-logs', [PayrollEmailLogController::class, 'index'])->name('email-logs');
+    Route::get('/batches/{payrollBatch}', [PayrollBatchController::class, 'show'])->name('batches.show');
+    Route::post('/batches/{payrollBatch}/lock', [PayrollBatchController::class, 'lock'])->name('batches.lock');
+    Route::post('/batches/{payrollBatch}/unlock', [PayrollBatchController::class, 'unlock'])->name('batches.unlock');
+    Route::get('/batches/{payrollBatch}/export', [PayrollBatchController::class, 'export'])->name('batches.export');
+    Route::post('/batches/{payrollBatch}/employees/import', [PayrollBatchEmployeeController::class, 'previewImport'])->name('employees.import');
+    Route::get('/batches/{payrollBatch}/employees/import/preview', [PayrollBatchEmployeeController::class, 'showImportPreview'])->name('employees.import.preview');
+    Route::post('/batches/{payrollBatch}/employees/import/confirm', [PayrollBatchEmployeeController::class, 'confirmImport'])->name('employees.import.confirm');
+    Route::post('/batches/{payrollBatch}/employees/import/cancel', [PayrollBatchEmployeeController::class, 'cancelImport'])->name('employees.import.cancel');
+    Route::post('/batches/{payrollBatch}/employees/{payrollBatchEmployee}/slip', [PayrollBatchEmployeeController::class, 'uploadSlip'])->name('employees.slip.upload');
+    Route::post('/batches/{payrollBatch}/employees/{payrollBatchEmployee}/slip/delete', [PayrollBatchEmployeeController::class, 'deleteSlip'])->name('employees.slip.delete');
+    Route::get('/batches/{payrollBatch}/employees/{payrollBatchEmployee}/slip/download', [PayrollBatchEmployeeController::class, 'downloadSlip'])->name('employees.slip.download');
+    Route::get('/batches/{payrollBatch}/employees/{payrollBatchEmployee}/slip/preview', [PayrollBatchEmployeeController::class, 'previewSlip'])->name('employees.slip.preview');
+    Route::post('/batches/{payrollBatch}/employees/{payrollBatchEmployee}/delivery', [PayrollBatchEmployeeController::class, 'updateDelivery'])->name('employees.delivery');
+    Route::post('/batches/{payrollBatch}/employees/{payrollBatchEmployee}/email', [PayrollBatchEmployeeController::class, 'updateEmail'])->name('employees.email');
+    Route::post('/batches/{payrollBatch}/employees/{payrollBatchEmployee}/skip', [PayrollBatchEmployeeController::class, 'skip'])->name('employees.skip');
+    Route::post('/batches/{payrollBatch}/employees/{payrollBatchEmployee}/resend', [PayrollBatchEmployeeController::class, 'resend'])->name('employees.resend');
+    Route::get('/batches/{payrollBatch}/send', [PayrollDistributionController::class, 'summary'])->name('distribution.summary');
+    Route::post('/batches/{payrollBatch}/send', [PayrollDistributionController::class, 'send'])->name('distribution.send');
+    Route::post('/batches/{payrollBatch}/retry-failed', [PayrollDistributionController::class, 'retryFailed'])->name('distribution.retry-failed');
+});

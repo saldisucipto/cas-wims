@@ -67,6 +67,14 @@
                                     class="sidebar-link block rounded-lg px-3 py-2 text-sm {{ $currentRoute === 'packing.registration' ? 'bg-blue-50 text-blue-700' : 'text-slate-700 hover:bg-slate-100' }}"
                                     data-active="{{ $currentRoute === 'packing.registration' ? 'true' : 'false' }}">Packing
                                     Station</a></li>
+                            <li><a href="{{ route('administration.backlog-waves.index') }}"
+                                    class="sidebar-link block rounded-lg px-3 py-2 text-sm {{ \Illuminate\Support\Str::startsWith($currentRoute, 'administration.backlog-waves') ? 'bg-blue-50 text-blue-700' : 'text-slate-700 hover:bg-slate-100' }}"
+                                    data-active="{{ \Illuminate\Support\Str::startsWith($currentRoute, 'administration.backlog-waves') ? 'true' : 'false' }}">Backlog
+                                    Wave Order</a></li>
+                            <li><a href="{{ route('administration.order-movement-analytics.index') }}"
+                                    class="sidebar-link block rounded-lg px-3 py-2 text-sm {{ \Illuminate\Support\Str::startsWith($currentRoute, 'administration.order-movement-analytics') ? 'bg-blue-50 text-blue-700' : 'text-slate-700 hover:bg-slate-100' }}"
+                                    data-active="{{ \Illuminate\Support\Str::startsWith($currentRoute, 'administration.order-movement-analytics') ? 'true' : 'false' }}">Order
+                                    Movement Analytics</a></li>
                             <li><a href="{{ route('leader.login') }}"
                                     class="sidebar-link block rounded-lg px-3 py-2 text-sm {{ $currentRoute === 'leader.login' || $currentRoute === 'leader.panel' ? 'bg-blue-50 text-blue-700' : 'text-slate-700 hover:bg-slate-100' }}"
                                     data-active="{{ $currentRoute === 'leader.login' || $currentRoute === 'leader.panel' ? 'true' : 'false' }}">Leader
@@ -289,6 +297,40 @@
                                     class="sidebar-link block rounded-lg px-3 py-2 text-sm {{ $currentRoute === 'administration.reports.daily-worker-activity' ? 'bg-blue-50 text-blue-700' : 'text-slate-700 hover:bg-slate-100' }}"
                                     data-active="{{ $currentRoute === 'administration.reports.daily-worker-activity' ? 'true' : 'false' }}">Daily
                                     Worker Activity Report</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="sidebar-group" data-group="payroll">
+                        <button type="button"
+                            class="sidebar-group-toggle flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-100"
+                            data-target="payroll-list">
+                            <span class="flex items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                    stroke-width="1.5" stroke="currentColor" class="h-5 w-5">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M2.25 8.25h19.5M2.25 8.25v10.5A2.25 2.25 0 0 0 4.5 21h15a2.25 2.25 0 0 0 2.25-2.25V8.25M2.25 8.25V6A2.25 2.25 0 0 1 4.5 3.75h15A2.25 2.25 0 0 1 21.75 6v2.25M6 14.25h4.5" />
+                                </svg>
+                                Payroll Management
+                            </span>
+                            <svg class="sidebar-chevron h-4 w-4 transition-transform" xmlns="http://www.w3.org/2000/svg"
+                                fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                            </svg>
+                        </button>
+
+                        <ul id="payroll-list" class="sidebar-group-list ml-4 mt-1 space-y-1 hidden">
+                            <li><a href="{{ route('administration.payroll.batches') }}"
+                                    class="sidebar-link block rounded-lg px-3 py-2 text-sm {{ \Illuminate\Support\Str::startsWith($currentRoute, 'administration.payroll.batches') ? 'bg-blue-50 text-blue-700' : 'text-slate-700 hover:bg-slate-100' }}"
+                                    data-active="{{ \Illuminate\Support\Str::startsWith($currentRoute, 'administration.payroll.batches') ? 'true' : 'false' }}">Payroll
+                                    Batches</a></li>
+                            <li><a href="{{ route('administration.payroll.batches.create') }}"
+                                    class="sidebar-link block rounded-lg px-3 py-2 text-sm {{ $currentRoute === 'administration.payroll.batches.create' ? 'bg-blue-50 text-blue-700' : 'text-slate-700 hover:bg-slate-100' }}"
+                                    data-active="{{ $currentRoute === 'administration.payroll.batches.create' ? 'true' : 'false' }}">Create
+                                    New Batch</a></li>
+                            <li><a href="{{ route('administration.payroll.email-logs') }}"
+                                    class="sidebar-link block rounded-lg px-3 py-2 text-sm {{ $currentRoute === 'administration.payroll.email-logs' ? 'bg-blue-50 text-blue-700' : 'text-slate-700 hover:bg-slate-100' }}"
+                                    data-active="{{ $currentRoute === 'administration.payroll.email-logs' ? 'true' : 'false' }}">Email
+                                    Delivery Logs</a></li>
                         </ul>
                     </div>
 
@@ -714,6 +756,19 @@
                     <h2 class="mb-3 text-lg font-semibold text-slate-900">Reports</h2>
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
                         <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-300/40">
+                            <h3 class="text-base font-semibold text-slate-900">Backlog Wave Order</h3>
+                            <p class="mt-1 text-sm text-slate-600">Print QR queue for allocated waves ordered by addTime.</p>
+                            <a href="{{ route('administration.backlog-waves.index') }}"
+                                class="mt-4 inline-flex rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">Open</a>
+                        </article>
+                        <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-300/40">
+                            <h3 class="text-base font-semibold text-slate-900">Order Movement Analytics</h3>
+                            <p class="mt-1 text-sm text-slate-600">Hourly order movement, pending points, and completed orders from
+                                imported SO data.</p>
+                            <a href="{{ route('administration.order-movement-analytics.index') }}"
+                                class="mt-4 inline-flex rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">Open</a>
+                        </article>
+                        <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-300/40">
                             <h3 class="text-base font-semibold text-slate-900">Working Session Report</h3><a
                                 href="{{ route('administration.reports.working-sessions') }}"
                                 class="mt-4 inline-flex rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">Open</a>
@@ -751,6 +806,30 @@
                         <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-300/40">
                             <h3 class="text-base font-semibold text-slate-900">Daily Worker Activity Report</h3><a
                                 href="{{ route('administration.reports.daily-worker-activity') }}"
+                                class="mt-4 inline-flex rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">Open</a>
+                        </article>
+                    </div>
+                </section>
+
+                <section>
+                    <h2 class="mb-3 text-lg font-semibold text-slate-900">Payroll Management</h2>
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+                        <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-300/40">
+                            <h3 class="text-base font-semibold text-slate-900">Payroll Slip Distribution</h3>
+                            <p class="mt-1 text-sm text-slate-600">Create batches, import daily workers, upload payroll slips, and send by email.</p>
+                            <a href="{{ route('administration.payroll.batches') }}"
+                                class="mt-4 inline-flex rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">Open</a>
+                        </article>
+                        <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-300/40">
+                            <h3 class="text-base font-semibold text-slate-900">Create New Batch</h3>
+                            <p class="mt-1 text-sm text-slate-600">Start a new payroll distribution period.</p>
+                            <a href="{{ route('administration.payroll.batches.create') }}"
+                                class="mt-4 inline-flex rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">Open</a>
+                        </article>
+                        <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-300/40">
+                            <h3 class="text-base font-semibold text-slate-900">Email Delivery Logs</h3>
+                            <p class="mt-1 text-sm text-slate-600">Review every payroll email transaction and delivery result.</p>
+                            <a href="{{ route('administration.payroll.email-logs') }}"
                                 class="mt-4 inline-flex rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">Open</a>
                         </article>
                     </div>

@@ -28,7 +28,7 @@ class SpreadsheetReader
     {
         $extension = strtolower($extension);
 
-        if ($extension === 'csv') {
+        if (in_array($extension, ['csv', 'txt'], true)) {
             return $this->parseCsv($path);
         }
 
@@ -37,7 +37,7 @@ class SpreadsheetReader
         }
 
         throw ValidationException::withMessages([
-            'file' => ['Unsupported import file type. Use an XLSX or CSV file.'],
+            'file' => ['Unsupported import file type. Use an XLSX, CSV, or TXT file.'],
         ]);
     }
 
@@ -54,9 +54,11 @@ class SpreadsheetReader
             ]);
         }
 
+        $delimiter = $this->detectDelimiter($handle);
+        rewind($handle);
         $rows = [];
 
-        while (($row = fgetcsv($handle)) !== false) {
+        while (($row = fgetcsv($handle, 0, $delimiter)) !== false) {
             if ($rows === [] && isset($row[0])) {
                 $row[0] = preg_replace('/^\xEF\xBB\xBF/', '', (string) $row[0]);
             }
@@ -70,6 +72,28 @@ class SpreadsheetReader
         fclose($handle);
 
         return $rows;
+    }
+
+    /**
+     * @param  resource  $handle
+     */
+    private function detectDelimiter($handle): string
+    {
+        $line = fgets($handle);
+
+        if ($line === false) {
+            return ',';
+        }
+
+        if (str_contains($line, "\t")) {
+            return "\t";
+        }
+
+        if (substr_count($line, ';') > substr_count($line, ',')) {
+            return ';';
+        }
+
+        return ',';
     }
 
     /**
