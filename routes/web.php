@@ -53,6 +53,7 @@ Route::get('/leader-login', [LeaderAuthController::class, 'create'])->name('lead
 Route::post('/leader-login', [LeaderAuthController::class, 'store'])->name('leader.login.submit');
 Route::post('/leader-logout', [LeaderAuthController::class, 'destroy'])->name('leader.logout');
 Route::get('/leader-panel', [LeaderPanelController::class, 'index'])->name('leader.panel');
+Route::post('/leader-consumable-requests/validate-all', [LeaderPanelController::class, 'validateAllRequests'])->name('leader.requests.validate-all');
 Route::post('/leader-consumable-requests/{consumableRequest}/validate', [LeaderPanelController::class, 'validateRequest'])->name('leader.requests.validate');
 Route::post('/leader-consumable-requests/{consumableRequest}/reject', [LeaderPanelController::class, 'rejectRequest'])->name('leader.requests.reject');
 Route::get('/atk/requests', [AtkController::class, 'requests'])->name('atk.requests');

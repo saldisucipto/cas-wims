@@ -136,52 +136,91 @@ class LeaderPanelController extends Controller
                     ->lockForUpdate()
                     ->findOrFail($consumableRequest->id);
 
-                if ($requestModel->status !== 'Pending') {
-                    throw new RuntimeException('Request already processed.');
-                }
-
-                $validatedAt = now();
-
-                foreach ($requestModel->items as $item) {
-                    $consumable = Consumable::query()->lockForUpdate()->find($item->consumable_id);
-
-                    if (! $consumable) {
-                        continue;
-                    }
-
-                    if ($consumable->stock < (int) $item->quantity) {
-                        throw new RuntimeException('Stok '.$consumable->name.' tidak mencukupi untuk divalidasi.');
-                    }
-
-                    $before = $consumable->stock;
-                    $after = $before - (int) $item->quantity;
-
-                    $consumable->update(['stock' => $after]);
-
-                    StockTransaction::create([
-                        'consumable_id' => $consumable->id,
-                        'transaction_type' => 'Usage',
-                        'transaction_group' => $requestModel->request_number,
-                        'quantity_before' => $before,
-                        'quantity_change' => -1 * (int) $item->quantity,
-                        'quantity_after' => $after,
-                        'notes' => 'Consumable usage for request '.$requestModel->request_number,
-                        'performed_by' => Auth::id(),
-                        'transaction_at' => $validatedAt,
-                    ]);
-                }
-
-                $requestModel->update([
-                    'status' => 'Validated',
-                    'validated_at' => $validatedAt,
-                    'validated_by' => Auth::id(),
-                ]);
+                $this->validatePendingRequest($requestModel);
             });
         } catch (RuntimeException $exception) {
             return response()->json(['message' => $exception->getMessage()], 422);
         }
 
         return response()->json(['message' => 'Consumable Request Validated Successfully.']);
+    }
+
+    public function validateAllRequests(Request $request)
+    {
+        if (! Auth::check() || Auth::user()->role !== 'Leader') {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        try {
+            $validatedCount = DB::transaction(function (): int {
+                $pendingRequests = ConsumableRequest::query()
+                    ->with('items')
+                    ->where('status', 'Pending')
+                    ->orderBy('requested_at')
+                    ->lockForUpdate()
+                    ->get();
+
+                if ($pendingRequests->isEmpty()) {
+                    throw new RuntimeException('Tidak ada consumable request yang menunggu validasi.');
+                }
+
+                foreach ($pendingRequests as $pendingRequest) {
+                    $this->validatePendingRequest($pendingRequest);
+                }
+
+                return $pendingRequests->count();
+            });
+        } catch (RuntimeException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 422);
+        }
+
+        return response()->json([
+            'message' => $validatedCount.' consumable request berhasil divalidasi.',
+        ]);
+    }
+
+    private function validatePendingRequest(ConsumableRequest $requestModel): void
+    {
+        if ($requestModel->status !== 'Pending') {
+            throw new RuntimeException('Request already processed.');
+        }
+
+        $validatedAt = now();
+
+        foreach ($requestModel->items as $item) {
+            $consumable = Consumable::query()->lockForUpdate()->find($item->consumable_id);
+
+            if (! $consumable) {
+                continue;
+            }
+
+            if ($consumable->stock < (int) $item->quantity) {
+                throw new RuntimeException('Stok '.$consumable->name.' tidak mencukupi untuk divalidasi.');
+            }
+
+            $before = $consumable->stock;
+            $after = $before - (int) $item->quantity;
+
+            $consumable->update(['stock' => $after]);
+
+            StockTransaction::create([
+                'consumable_id' => $consumable->id,
+                'transaction_type' => 'Usage',
+                'transaction_group' => $requestModel->request_number,
+                'quantity_before' => $before,
+                'quantity_change' => -1 * (int) $item->quantity,
+                'quantity_after' => $after,
+                'notes' => 'Consumable usage for request '.$requestModel->request_number,
+                'performed_by' => Auth::id(),
+                'transaction_at' => $validatedAt,
+            ]);
+        }
+
+        $requestModel->update([
+            'status' => 'Validated',
+            'validated_at' => $validatedAt,
+            'validated_by' => Auth::id(),
+        ]);
     }
 
     public function rejectRequest(Request $request, ConsumableRequest $consumableRequest)

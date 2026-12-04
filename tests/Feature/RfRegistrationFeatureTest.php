@@ -27,13 +27,18 @@ test('rf handheld registration page lists available workers', function () {
         ->assertSee('Ready Worker');
 });
 
-test('rf device field is read only and unassigned until the system recognises the handheld', function () {
+test('rf device selection only lists available devices from master data', function () {
     RfDevice::query()->create(['code' => 'RF-007', 'status' => 'Available']);
+    RfDevice::query()->create(['code' => 'RF-008', 'status' => 'In Use']);
+    RfDevice::query()->create(['code' => 'RF-009', 'status' => 'Maintenance']);
 
     $this->get(route('rf.registration'))
         ->assertSuccessful()
-        ->assertSee('id="rfDevice" type="text" readonly value="" data-device-status="unassigned"', false)
-        ->assertSee('name="rf_code"', false);
+        ->assertSee('id="rfCode" name="rf_code"', false)
+        ->assertSee('RF-007')
+        ->assertDontSee('RF-008')
+        ->assertDontSee('RF-009')
+        ->assertDontSee('Gunakan Perangkat');
 });
 
 test('unregistered rf code is rejected', function () {

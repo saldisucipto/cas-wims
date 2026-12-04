@@ -34,35 +34,36 @@
 
                 <div>
                     <label for="rfDevice" class="mb-1 block text-sm font-semibold text-slate-700">RF Device</label>
-                    <input id="rfDevice" type="text" readonly value="{{ $assignedDevice?->code ?? '' }}" data-device-status="{{ $assignedDeviceStatus }}" placeholder="Perangkat belum dikenali"
-                        class="w-full cursor-not-allowed rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 text-sm font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-hidden">
 
                     @if (! $assignedDevice)
-                        <p class="mt-1 text-xs text-slate-500">Menunggu sistem mengenali handheld yang digunakan.</p>
-
-                        <form action="{{ route('rf.registration.device') }}" method="POST"
-                            class="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3">
-                            @csrf
-                            <label for="rfCode" class="mb-1 block text-xs font-semibold text-amber-800">Kode RF
-                                Handheld</label>
-                            <div class="flex gap-2">
-                                <input id="rfCode" name="rf_code" type="text" autocomplete="off"
-                                    placeholder="Contoh: RF-07" required
-                                    class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm">
-                                <button type="submit"
-                                    class="rounded-lg bg-amber-600 px-3 py-2 text-sm font-semibold text-white hover:bg-amber-700">
-                                    Kenali Perangkat
-                                </button>
+                        @if (empty($devices))
+                            <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+                                Tidak ada perangkat RF yang tersedia saat ini.
                             </div>
-                            <p class="mt-1 text-xs text-amber-700">Cukup sekali per handheld â€” perangkat akan
-                                mengingatnya.</p>
-                        </form>
-                    @elseif ($assignedDeviceStatus !== 'available')
-                        <p class="mt-1 text-xs font-semibold text-red-600">Perangkat ini sedang tidak tersedia
-                            ({{ $assignedDevice->status }}). Hubungi leader sebelum memulai sesi.</p>
+                        @else
+                            <form id="rfDeviceSelectionForm" action="{{ route('rf.registration.device') }}"
+                                method="POST">
+                                @csrf
+                                <select id="rfCode" name="rf_code" class="w-full" data-placeholder="Pilih nomor RF..."
+                                    required>
+                                    <option value=""></option>
+                                    @foreach ($devices as $deviceCode)
+                                        <option value="{{ $deviceCode }}">{{ $deviceCode }}</option>
+                                    @endforeach
+                                </select>
+                            </form>
+                        @endif
                     @else
-                        <p class="mt-1 text-xs text-green-700">Perangkat dikenali otomatis oleh sistem. Kode tidak dapat
-                            diubah.</p>
+                        <input id="rfDevice" type="text" readonly value="{{ $assignedDevice->code }}" data-device-status="{{ $assignedDeviceStatus }}"
+                            class="w-full cursor-not-allowed rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 text-sm font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-hidden">
+
+                        @if ($assignedDeviceStatus !== 'available')
+                            <p class="mt-1 text-xs font-semibold text-red-600">Perangkat ini sedang tidak tersedia
+                                ({{ $assignedDevice->status }}). Hubungi leader sebelum memulai sesi.</p>
+                        @else
+                            <p class="mt-1 text-xs text-green-700">Perangkat dikenali otomatis oleh sistem. Kode tidak
+                                dapat diubah.</p>
+                        @endif
                     @endif
                 </div>
             </div>
@@ -216,6 +217,21 @@
                     escapeMarkup: function(markup) {
                         return markup;
                     },
+                });
+            }
+
+            const rfCodeSelect = $('#rfCode');
+
+            if (rfCodeSelect.length) {
+                rfCodeSelect.select2({
+                    placeholder: rfCodeSelect.data('placeholder'),
+                    allowClear: true,
+                });
+
+                rfCodeSelect.on('change', function() {
+                    if ($(this).val()) {
+                        $('#rfDeviceSelectionForm').trigger('submit');
+                    }
                 });
             }
 

@@ -85,8 +85,16 @@
         </section>
 
         <section class="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm shadow-slate-300/40">
-            <div class="mb-4">
+            <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <h2 class="text-xl font-semibold text-slate-900">Pending Consumable Requests</h2>
+
+                @if (count($pendingRequests) > 0)
+                    <button id="validateAllRequestsButton" type="button"
+                        data-url="{{ route('leader.requests.validate-all') }}"
+                        class="inline-flex items-center justify-center rounded-lg bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-green-500/60">
+                        Validate All Requests
+                    </button>
+                @endif
             </div>
 
             <div id="pendingRequestCards" class="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -216,6 +224,57 @@
             }
 
             const csrfToken = @json(csrf_token());
+
+            $('#validateAllRequestsButton').on('click', function() {
+                const button = $(this);
+
+                Swal.fire({
+                    title: 'Validate All Consumable Requests',
+                    text: 'Semua consumable request yang menunggu akan divalidasi dan stok akan dikurangi. Lanjutkan?',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#16a34a',
+                    cancelButtonColor: '#64748b',
+                    confirmButtonText: 'Validate All',
+                    cancelButtonText: 'Cancel',
+                }).then(function(result) {
+                    if (!result.isConfirmed) {
+                        return;
+                    }
+
+                    button.prop('disabled', true).addClass('cursor-not-allowed opacity-60');
+
+                    $.ajax({
+                        url: button.data('url'),
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': csrfToken,
+                        },
+                    }).done(function(response) {
+                        Swal.fire({
+                            title: 'Success',
+                            text: response.message,
+                            icon: 'success',
+                            confirmButtonColor: '#16a34a',
+                        }).then(function() {
+                            window.location.reload();
+                        });
+                    }).fail(function(error) {
+                        const message = error.responseJSON && error.responseJSON.message ?
+                            error.responseJSON.message :
+                            'Unable to validate requests.';
+
+                        Swal.fire({
+                            title: 'Validation Failed',
+                            text: message,
+                            icon: 'error',
+                            confirmButtonColor: '#dc2626',
+                        });
+
+                        button.prop('disabled', false).removeClass('cursor-not-allowed opacity-60');
+                    });
+                });
+            });
 
             $(document).on('click', '.validate-request-button', function() {
                 const card = $(this).closest('.request-card');
