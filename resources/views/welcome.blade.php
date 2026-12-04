@@ -75,6 +75,17 @@
                 </div>
             </section>
 
+            <section aria-labelledby="menu-heading" class="space-y-4">
+                <h2 id="menu-heading" class="text-lg font-semibold tracking-wide text-slate-900">Menu Utama</h2>
+
+                <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                    @foreach ($menuCards as $menuCard)
+                        <x-operation-menu-card :icon="$menuCard['icon']" :title="$menuCard['title']" :description="$menuCard['description']"
+                            :href="$menuCard['href']" />
+                    @endforeach
+                </div>
+            </section>
+
             <section aria-labelledby="summary-heading" class="space-y-4">
                 <div class="flex items-center justify-between">
                     <h2 id="summary-heading" class="text-lg font-semibold tracking-wide text-slate-900">Ringkasan
@@ -178,17 +189,7 @@
                 </div>
             </section>
 
-            <section aria-labelledby="menu-heading" class="space-y-4">
-                <h2 id="menu-heading" class="text-lg font-semibold tracking-wide text-slate-900">Menu Utama</h2>
-
-                <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                    @foreach ($menuCards as $menuCard)
-                        <x-operation-menu-card :icon="$menuCard['icon']" :title="$menuCard['title']" :description="$menuCard['description']"
-                            :href="$menuCard['href']" />
-                    @endforeach
-                </div>
-            </section>
-        </main>
+            </main>
 
         <footer class="mt-6 rounded-xl border border-slate-200 bg-white/80 px-5 py-4 text-sm text-slate-600 shadow-sm shadow-slate-300/40 backdrop-blur">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
